@@ -119,6 +119,22 @@ export async function noteON(note: string, settings: SynthSettings) {
     }
 }
 
+export function noteOff(note: string) {
+    if (!heldNotes.has(note))
+        return;
+    heldNotes.delete(note);
+    synth?.triggerRelease(note);
+}
+
+export function releaseAllNotes() {
+    heldNotes.clear();
+    synth?.releaseAll();
+}
+
+export function setWaveform(shape: WaveShape) {
+    synth?.set({oscillator: {type: shape}});
+}
+
 
 
 
