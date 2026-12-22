@@ -135,6 +135,13 @@ export function setWaveform(shape: WaveShape) {
     synth?.set({oscillator: {type: shape}});
 }
 
+export function setVolume(percent: number) {
+    applyVolume(percent);
+}
+
+export function setReverb(percent: number) {
+    reverb?.wet.rampTo()(percent / 100) *0.05, 0.03);
+}
 
 
 
