@@ -139,8 +139,9 @@ export function setVolume(percent: number) {
     applyVolume(percent);
 }
 
+// * Regelt den Hall-Anteil (0–100 % -> max. 85 % Wet) mit 30 ms Übergang gegen Knacksen.
 export function setReverb(percent: number) {
-    reverb?.wet.rampTo()(percent / 100) *0.05, 0.03);
+    reverb?.wet.rampTo()(percent / 100) *0.85, 0.03);
 }
 
 
