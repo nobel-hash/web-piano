@@ -50,7 +50,7 @@ export const WAVEFORMS: {id: WaveShape; name: string} [] = [
 ]
 
 // synth mehrere tone spielen kann gleichzeitig
-let synth: Tone.Polysynth | null = null;
+let synth: Tone.PolySynth | null = null;
 let reverb: Tone.Reverb | null = null;
 
 // verhinedert dopplete initialisierung, falls beim allerersten snschlag meherere taten gleichzeitig gedrückt werden. Da der audio engine zumstarten nur einen braucht.
@@ -72,7 +72,7 @@ async function ensureAudio({shape, volume, fx}: SynthSettings) {
     if (!initPromise) {
         initPromise = (async () => {
             reverb = new Tone.Reverb({decay: 2.5, wet: (fx/100) * 0.85}).toDestination();
-            synth = new Tone.Polysynth(Tone.Synth, {
+            synth = new Tone.PolySynth(Tone.Synth, {
                     oscillator: {type: shape},
                     envelope: {attack: 0.02, decay: 0.18, sustain: 0.65, release: 0.45}
             }).connect(reverb);
@@ -91,7 +91,7 @@ function applyVolume(prozent: number) {
     if(!synth)
         return;
 
-    if (percent <= 0) {
+    if (prozent <= 0) {
 
         // allle geplaten lautstärke änderungen ab jetzt gestoppt werden sollen
         synth.volume.cancelScheduledValues(Tone.now());
@@ -104,7 +104,7 @@ function applyVolume(prozent: number) {
     }
 }
 
-export async function noteON(note: string, settings: SynthSettings) {
+export async function noteOn(note: string, settings: SynthSettings) {
     // wenn schon gehalten dann nicht nochmal abspielen
     if(heldNotes.has(note))
         return;
@@ -114,8 +114,8 @@ export async function noteON(note: string, settings: SynthSettings) {
     // Nach dem await erneut überprüfen: wurde die taste währenddessen schon losgelassen,
     // starten wir keinen hängenden Ton
     if (heldNotes.has(note) && synth) {
-        heldNotes.delete(note);
-        synth?.triggerRelease(note);
+        //heldNotes.delete(note);
+        synth?.triggerAttack(note);
     }
 }
 
@@ -141,7 +141,7 @@ export function setVolume(percent: number) {
 
 // * Regelt den Hall-Anteil (0–100 % -> max. 85 % Wet) mit 30 ms Übergang gegen Knacksen.
 export function setReverb(percent: number) {
-    reverb?.wet.rampTo()(percent / 100) *0.85, 0.03);
+    reverb?.wet.rampTo((percent / 100) *0.85, 0.03);
 }
 
 
